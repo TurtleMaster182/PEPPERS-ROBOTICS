@@ -53,7 +53,9 @@ In `public/modules/sponsors/section.html`:
 
 ## Projects and awards
 
-`public/modules/showcase/section.html` has one `li.project-card` per program and one `li` per award in `ol.award-list`. Update the counts in the tab buttons (`Projects <span>9</span>`) when adding or removing items; tests check them. Awards should match `achievements` in `lib/team-info.mjs`, so the Q&A bot stays in step. Add `class="is-major"` to an award to give it a star.
+Run `python3 scripts/edit-showcase.py` from the project folder. The local editor opens at `http://127.0.0.1:4174` with Awards selected. Select an existing entry or add one, then save the prize title, free-text prize type, and optional year and description. The Year field accepts a single year or a season range. To remove an entry, open it, click Delete, and confirm. Refresh the website preview to see the change. Press Ctrl+C in the terminal to stop the editor.
+
+Entries live in `public/data/showcase.json`. The build fills the list and tab counts in `public/modules/showcase/section.html` from those entries. Set an award's `major` field in the data file to give it a star. The Q&A bot gets its achievement list from the same data when the site server starts.
 
 Hovering or clicking a project or award opens a small preview card (like a Wikipedia link preview). The card shows text marked `class="preview-only"`: a project's description, or an award's `p.award-more` season summary. That text is hidden in the list while JavaScript runs and visible without it. Keep it to approved facts. Behavior: `public/js/hover-preview.js` (shared) and `initShowcasePreviews` in `public/modules/showcase/index.js`; styles: `public/css/preview.css`.
 

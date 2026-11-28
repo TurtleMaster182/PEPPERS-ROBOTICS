@@ -5,6 +5,35 @@ import { resolve, sep } from 'node:path';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 
+function escapeHtml(text) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function descriptionParagraph(text, className) {
+  return text ? `<p class="${className}">${escapeHtml(text.replace(/\r\n?|\n/g, ' '))}</p>` : '';
+}
+
+async function renderShowcase(fragment, publicRoot) {
+  const { projects, awards } = JSON.parse(await readFile(resolve(publicRoot, 'data/showcase.json'), 'utf8'));
+  const projectRows = projects.map(({ season, title, type, description }) => {
+    const year = season ? `<span class="project-year">${escapeHtml(season)}</span>` : '';
+    return `<li class="project-card">${year}<span class="project-tag">${escapeHtml(type)}</span><h3>${escapeHtml(title)}</h3>${descriptionParagraph(description, 'preview-only')}</li>`;
+  });
+  const awardRows = awards.map(({ season, major, title, type, description }) => {
+    const classes = [major && 'is-major', !season && 'is-undated'].filter(Boolean).join(' ');
+    const year = season ? `<span class="award-year">${escapeHtml(season)}</span>` : '';
+    const details = `<h3>${escapeHtml(title)}</h3><p>${escapeHtml(type)}</p>`;
+    return `<li${classes ? ` class="${classes}"` : ''}>${year}<div>${details}${descriptionParagraph(description, 'award-more preview-only')}</div></li>`;
+  });
+  const slots = {
+    projectCount: projects.length,
+    awardCount: awards.length,
+    projectRows: projectRows.join('\n        '),
+    awardRows: awardRows.join('\n        '),
+  };
+  return fragment.replace(/\{\{(projectCount|awardCount|projectRows|awardRows)\}\}/g, (_, slot) => slots[slot]);
+}
+
 // styles.css is a list of @imports, which browsers fetch one after another. Give the
 // page one <link> per file instead so they download in parallel, in the same order.
 async function expandStylesheets(html, publicRoot) {
@@ -30,8 +59,9 @@ export async function renderPage(root = projectRoot) {
     const [, indent, relativePath] = match;
     const path = resolve(publicRoot, relativePath);
     if (!path.startsWith(publicRoot + sep)) throw new Error(`Include is outside public/: ${relativePath}`);
-    const fragment = await readFile(path, 'utf8');
+    let fragment = await readFile(path, 'utf8');
     if (fragment.includes('<!-- include:')) throw new Error(`Nested includes are unsupported: ${relativePath}`);
+    if (relativePath === 'modules/showcase/section.html') fragment = await renderShowcase(fragment, publicRoot);
     const content = fragment.trimEnd().split('\n').map(line => indent + line).join('\n');
     html = html.slice(0, match.index) + content + html.slice(match.index + match[0].length);
   }

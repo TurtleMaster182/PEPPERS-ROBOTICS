@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { renderPage } from '../scripts/build.mjs';
+import { TEAM_INFO } from '../lib/team-info.mjs';
 import { scrollProgress } from '../public/js/scroll-fx.js';
 import { FLAME_PALETTE, flameIntensity, scrollFlare, feedFire, spreadFire } from '../public/js/heat-flames.js';
 import { initShowcase } from '../public/modules/showcase/index.js';
@@ -58,13 +58,13 @@ test('project and award tabs switch panels by click and arrow keys', () => {
       focus() { this.focused = true; }
     };
   };
-  const tabs = [tab('panel-projects', 'true'), tab('panel-awards', 'false')];
+  const tabs = [tab('panel-awards', 'true'), tab('panel-projects', 'false')];
   globalThis.document = { querySelectorAll: () => tabs, getElementById: id => panels[id] };
   initShowcase();
-  assert.equal(panels['panel-awards'].hidden, true);
-  tabs[1].emit('click');
   assert.equal(panels['panel-projects'].hidden, true);
-  assert.equal(panels['panel-awards'].hidden, false);
+  tabs[1].emit('click');
+  assert.equal(panels['panel-awards'].hidden, true);
+  assert.equal(panels['panel-projects'].hidden, false);
   assert.equal(tabs[1].getAttribute('aria-selected'), 'true');
   assert.equal(tabs[0].getAttribute('tabindex'), '-1');
   tabs[1].emit('keydown', { key: 'ArrowRight' });
@@ -82,9 +82,9 @@ test('sponsor bar, benefits table, and showcase counts are consistent', async ()
   for (const row of table.match(/<tr><th scope="row">.+?<\/tr>/g)) assert.equal((row.match(/<td>/g) || []).length, tiers);
   assert.match(html, /data-subscribe/);
   const projects = (html.match(/class="project-card"/g) || []).length;
-  const awards = html.match(/<ol class="award-list">([\s\S]+?)<\/ol>/)[1].match(/<li/g).length;
+  const awards = (html.match(/<ol class="award-list">([\s\S]*?)<\/ol>/)[1].match(/<li/g) || []).length;
+  assert.match(html, /id="tab-awards"[^>]*aria-selected="true"[^>]*>[\s\S]*?id="tab-projects"[^>]*aria-selected="false"/);
   assert.match(html, new RegExp(`Projects <span>${projects}</span>`));
   assert.match(html, new RegExp(`Awards <span>${awards}</span>`));
-  const facts = readFileSync(new URL('../lib/team-info.mjs', import.meta.url), 'utf8');
-  assert.equal(awards, (facts.match(/\{ season: '/g) || []).length, 'awards should match the bot’s team facts');
+  assert.equal(awards, TEAM_INFO.achievements.length, 'awards should match the bot’s team facts');
 });

@@ -16,8 +16,10 @@
 .project-card p { font-size: 12px; color: var(--muted); margin-top: 10px; }
 .award-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .award-list li { display: grid; grid-template-columns: 140px 1fr; gap: 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); transition: padding .2s, background .2s; }
+.award-list li.is-undated { grid-template-columns: 1fr; }
 .award-list li:hover { padding-left: 14px; background: var(--bg); }
-.award-year { font: 400 14px 'ROG', monospace; color: var(--accent); }
+.award-year, .project-year { font: 400 14px 'ROG', monospace; color: var(--accent); }
+.project-year { display: inline-block; margin-inline-end: 10px; }
 .award-list h3 { font-size: clamp(16px, 1.62vw, 22px); }
 .award-list p { font-size: 11px; color: var(--muted); margin-top: 4px; }
 .award-list .is-major h3::after { content: " ★"; color: var(--accent); }

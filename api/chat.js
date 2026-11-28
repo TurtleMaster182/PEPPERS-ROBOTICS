@@ -38,7 +38,7 @@ function buildTeamContext(info) {
   if (info.achievements.length) {
     lines.push('NOTABLE ACHIEVEMENTS/AWARDS:');
     for (const a of info.achievements) {
-      lines.push(`- ${a.season}: ${a.title}`);
+      lines.push(a.season ? `- ${a.season}: ${a.title}` : `- ${a.title}`);
     }
     lines.push('');
   }

@@ -29,7 +29,7 @@ Start with [MAINTAINING.md](MAINTAINING.md) for common editing tasks and the han
 | `public/modules/hero/` | Headline and featured robot |
 | `public/modules/mission/` | 01 Who we are: team, mission, what FTC is, quick facts, spinning badge |
 | `public/modules/events/` | 02 News: event listings and category filters |
-| `public/modules/showcase/` | 03 Projects (outreach programs) and awards, in two tabs |
+| `public/modules/showcase/`, `public/data/showcase.json` | 03 Projects and awards. Run `python3 scripts/edit-showcase.py` to edit entries in a browser |
 | `public/modules/seasons/` | 04 Robot cards and inline model loading |
 | `public/modules/gallery/` | 05 Memories: drifting photo wall, album buttons, team film |
 | `public/modules/sponsors/` | 06 Support us: monthly support button, sponsor benefits table, other ways to help |

@@ -46,16 +46,17 @@ export function initShowcasePreviews() {
     label: 'Project preview',
     fill(card, body) {
       const title = textOf(card.querySelector('h3'));
+      const description = textOf(card.querySelector('.preview-only'));
       const ask = document.createElement('a');
       ask.className = 'button';
       ask.href = `mailto:contact@peppers-robotics.ro?subject=${encodeURIComponent(title)}`;
       ask.innerHTML = 'Ask about this project <span aria-hidden="true">↗</span>';
       body.append(
         line('p', 'eyebrow', textOf(card.querySelector('.project-tag'))),
-        line('strong', 'hover-preview-title', title),
-        line('p', 'hover-preview-text', textOf(card.querySelector('.preview-only'))),
-        ask
+        line('strong', 'hover-preview-title', title)
       );
+      if (description) body.append(line('p', 'hover-preview-text', description));
+      body.append(ask);
     }
   });
   createHoverPreview({
@@ -64,12 +65,14 @@ export function initShowcasePreviews() {
     label: 'Award preview',
     fill(row, body) {
       const [where] = row.querySelectorAll('div > p:not(.preview-only)');
+      const season = textOf(row.querySelector('.award-year'));
+      const description = textOf(row.querySelector('.award-more'));
+      if (season) body.append(line('p', 'eyebrow', `${season} season`));
       body.append(
-        line('p', 'eyebrow', `${textOf(row.querySelector('.award-year'))} season`),
         line('strong', 'hover-preview-title', textOf(row.querySelector('h3'))),
-        line('p', 'hover-preview-meta', textOf(where)),
-        line('p', 'hover-preview-text', textOf(row.querySelector('.award-more')))
+        line('p', 'hover-preview-meta', textOf(where))
       );
+      if (description) body.append(line('p', 'hover-preview-text', description));
     }
   });
 }
