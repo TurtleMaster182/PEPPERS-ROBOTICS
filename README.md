@@ -30,10 +30,9 @@ Start with [MAINTAINING.md](MAINTAINING.md) for common editing tasks and the han
 | `public/modules/mission/` | 01 Who we are: team, mission, what FTC is, quick facts, spinning badge |
 | `public/modules/events/` | 02 News: event listings and category filters |
 | `public/modules/showcase/`, `public/data/showcase.json` | 03 Projects and awards. Run `python3 scripts/edit-showcase.py` to edit entries in a browser |
-| `public/modules/seasons/` | 04 Robot cards and inline model loading |
-| `public/modules/gallery/` | 05 Memories: drifting photo wall, album buttons, team film |
-| `public/modules/sponsors/` | 06 Support us: monthly support button, sponsor benefits table, other ways to help |
-| `public/modules/about/` | 07 Expandable FAQ answers |
+| `public/modules/gallery/` | 04 Memories: drifting photo wall, album buttons, team film |
+| `public/modules/sponsors/` | 05 Support us: monthly support button, sponsor benefits table, other ways to help |
+| `public/modules/about/` | 06 Expandable FAQ answers |
 | `public/modules/contact/` | Contact address, social links, and contact area |
 | `public/modules/footer/` | Footer copy, links, and copyright year |
 | `public/modules/details/` | Shared popup for robot galleries, albums, and film |

@@ -76,7 +76,7 @@ export function initDitherReveals() {
   }
   const candidates = [...document.querySelectorAll([
     '.opening-photo', '.hero-copy > *', '.hero-build', '.section-heading > *',
-    '.season-card', '.event-controls', '.event-card', '.support-grid > article',
+    '.event-controls', '.event-card', '.support-grid > article',
     '.join-grid > div', '.album-button', '.contact-section', '.site-footer > div',
     '.mission-card', '.mission-stats', '.project-card', '.award-list', '.support-hero > *', '.tier-table-wrap'
   ].join(','))];

@@ -23,8 +23,13 @@ test('page anchors and local resources resolve, with no duplicate IDs or dead li
   for (const id of values('data-season-target')) assert.ok(seasons[id], `Missing featured build: ${id}`);
 });
 
-test('every season has a gallery entry and every local gallery asset exists', () => {
-  assert.deepEqual(values('data-season-id').sort(), Object.keys(seasons).sort());
+test('the homepage keeps the featured robot gallery without a Robot Cards section', () => {
+  assert.doesNotMatch(html, /id="seasons"|class="season-card"/);
+  assert.deepEqual(values('data-season-target'), ['kickathon']);
+  assert.match(html, /data-season-target="kickathon"\s+data-season-title="Kickoff Robot"/);
+});
+
+test('every album has an entry and every local gallery asset exists', () => {
   assert.deepEqual(values('data-open-album').sort(), Object.keys(albums).sort());
   for (const season of [...Object.values(seasons), ...Object.values(albums)]) {
     if (season.model) assert.ok(existsSync(new URL(season.model, publicRoot)));
@@ -51,9 +56,9 @@ test('upcoming event cards have valid dates and matching category controls', () 
 
 test('the permanent Coming Soon pug retains its ID, image, and popup entry', () => {
   const pug = 'https://picsum.photos/id/1025/700/440';
-  assert.match(html, /id="coming-soon" data-season-id="coming-soon"/);
+  assert.match(html, /id="coming-soon" data-open-album="coming-soon"/);
   assert.ok(html.includes(pug));
-  assert.equal(seasons['coming-soon'].media[0].src, pug);
+  assert.equal(albums['coming-soon'].media[0].src, pug);
 });
 
 test('3D libraries stay deferred and their pinned URLs are permitted by CSP', () => {

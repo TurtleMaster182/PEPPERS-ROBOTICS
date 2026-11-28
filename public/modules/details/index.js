@@ -1,6 +1,6 @@
 import { createPhotoDeck } from '../../js/photo-deck.js';
 
-// Shared dialog for the seasons and gallery modules. Media lives in public/data/.
+// Shared dialog for the featured robot and Memories. Media lives in public/data/.
 export function initDetails() {
   const dialog = document.querySelector('#detailDialog');
   const content = document.querySelector('#detailContent');
@@ -140,17 +140,9 @@ export function initDetails() {
     }
   }
 
-  function openSeason(card) {
-    // Every card part is optional, so a card without a year badge still opens.
-    const text = selector => card.querySelector(selector)?.textContent.trim() || '';
-    openGallery('seasons', card.dataset.seasonId, text('h3'), text('.season-year') || text('.eyebrow'), text('.season-description'));
-  }
-  document.querySelectorAll('[data-open-season]').forEach(button => {
-    button.addEventListener('click', () => openSeason(button.closest('[data-season-id]')));
-  });
   document.querySelectorAll('[data-season-target]').forEach(button => button.addEventListener('click', () => {
-    const card = [...document.querySelectorAll('[data-season-id]')].find(item => item.dataset.seasonId === button.dataset.seasonTarget);
-    if (card) openSeason(card);
+    const { seasonTarget, seasonTitle, seasonYear, seasonDescription } = button.dataset;
+    openGallery('seasons', seasonTarget, seasonTitle, seasonYear, seasonDescription);
   }));
   document.querySelectorAll('[data-open-album]').forEach(button => button.addEventListener('click', () => {
     openGallery('albums', button.dataset.openAlbum, button.querySelector('strong').textContent, 'Behind the scenes', 'A closer look at the people and the work behind Peppers Robotics.');

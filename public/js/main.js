@@ -1,7 +1,6 @@
 // Page startup only. Section markup, styles, and interactions live in public/modules/.
 import { initHeader } from '../modules/header/index.js';
 import { initDetails } from '../modules/details/index.js';
-import { initSeasons } from '../modules/seasons/index.js';
 import { initEvents } from '../modules/events/index.js';
 import { initShowcase, initShowcasePreviews } from '../modules/showcase/index.js';
 import { initPartners } from '../modules/partners/index.js';
@@ -17,7 +16,6 @@ initViewportPhotos();
 
 initHeader();
 initDetails();
-initSeasons();
 initEvents();
 initShowcase();
 initShowcasePreviews();

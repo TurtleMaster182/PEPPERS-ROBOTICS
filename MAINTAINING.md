@@ -9,14 +9,12 @@
 
 Never edit `public/index.html` directly: the next build replaces it. The file is kept in the repository as a ready-to-serve snapshot, but the section files are the source of truth.
 
-## Add or update a robot
+## Update the featured robot
 
-1. In `public/modules/seasons/section.html`, copy an `article.season-card` and give it a unique `id` and `data-season-id`. Update the year, title, description, cover image, and alt text.
-2. In `public/data/seasons.json`, add a key matching that `data-season-id`. Copy another entry as a starting point. Keep JSON commas and quotes valid.
+1. In `public/modules/hero/section.html`, update the featured robot's year, title, cover image, and alt text. The gallery button's `data-season-title`, `data-season-year`, and `data-season-description` supply the popup text.
+2. In `public/data/seasons.json`, update the entry matching the button's `data-season-target`. Copy another entry as a starting point if you are featuring a new robot. Keep JSON commas and quotes valid.
 3. Add media entries such as `{ "src": "2026-2027/photo.jpeg", "alt": "Description of the robot" }`. Videos also need `"type": "video"`; a `poster` is optional. Short silent loops use `"type": "clip"` (they autoplay like a GIF). An optional `"model": "models/robot.glb"` enables the popup's 3D preview.
-4. To show a model directly on a card, use the existing `data-inline-model` markup. Those models load as they approach the screen; popup models load on request.
-5. To change the featured robot, edit `public/modules/hero/section.html`. Its `data-season-target` must match a season's `data-season-id`.
-6. Update `lib/team-info.mjs` if the bot's approved team facts have changed.
+4. Update `lib/team-info.mjs` if the bot's approved team facts have changed.
 
 Keep media light, or the page loads slowly:
 
@@ -24,7 +22,7 @@ Keep media light, or the page loads slowly:
 - **Photos:** at most about 2560 px wide. Update `width`/`height` in the HTML to match.
 - **3D models:** shrink exported `.glb` files before adding them: `npx @gltf-transform/cli optimize in.glb out.glb --compress quantize --texture-compress webp --texture-size 1024 --simplify-ratio 0.35 --simplify-error 0.002`. Do not use Draco or Meshopt compression; the viewer has no decoder for them.
 
-Keep the permanent Coming Soon pug alongside new seasons. Keep real robot files separate from the supplied demo models until their replacements are ready.
+Keep real robot files separate from the supplied demo models until their replacements are ready.
 
 ## Change events
 
@@ -63,7 +61,7 @@ Hovering or clicking a project or award opens a small preview card (like a Wikip
 
 The photo wall at the top of Memories is two `div.memory-row` rows in `public/modules/gallery/section.html`. Copy a `figure.memory` to add a photo; keep its `data-viewport-src`, `<noscript>` image, size, and alt text in sync. Rows drift in opposite directions while scrolling (`public/modules/gallery/index.js`).
 
-Album buttons live in `public/modules/gallery/section.html`. Each `data-open-album` matches a key in `public/data/albums.json`; add, remove, or reorder that entry's `media` array to update its photo stack.
+Album buttons live in `public/modules/gallery/section.html`. Each `data-open-album` matches a key in `public/data/albums.json`; add, remove, or reorder that entry's `media` array to update its photo stack. Keep the permanent Coming Soon pug and its album in Memories.
 
 The film's source and poster are set in the `[data-open-film]` handler in `public/modules/details/index.js`. The popup's behavior is shared by albums and seasons. Its layout is in that folder's `styles.css`; photo-stack behavior/styles are in `public/js/photo-deck.js` and `public/css/photo-deck.css`.
 
