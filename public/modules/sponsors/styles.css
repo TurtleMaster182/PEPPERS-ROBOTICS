@@ -14,7 +14,11 @@
 .tier-table thead th { vertical-align: bottom; font: 800 18px/1.1 Archivo, Arial, sans-serif; text-transform: uppercase; letter-spacing: -.02em; }
 .tier-table thead th:first-child { text-align: left; font: 600 10px Inter, Arial, sans-serif; color: var(--muted); letter-spacing: .08em; }
 .tier-table thead th:last-child, .tier-table td:last-child { background: #ce61531f; }
-.tier-table thead th:last-child { box-shadow: inset 0 3px 0 var(--accent); }
+.tier-table thead th:nth-child(2) { --tier-color: #e5a77b; }
+.tier-table thead th:nth-child(3) { --tier-color: #d4d4d2; }
+.tier-table thead th:nth-child(4) { --tier-color: #f6cd47; }
+.tier-table thead th:nth-child(5) { --tier-color: #4bb8e5; }
+.tier-table thead th:not(:first-child) { box-shadow: inset 0 3px 0 var(--tier-color); }
 .tier-table small { display: block; margin-top: 6px; font: 500 9px Inter, Arial, sans-serif; text-transform: none; letter-spacing: 0; color: var(--muted); }
 .tier-heat { display: flex; justify-content: center; gap: 2px; margin-bottom: 10px; color: var(--accent); }
 .tier-pepper { width: 11px; height: 27px; rotate: 18deg; }
