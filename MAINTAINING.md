@@ -26,20 +26,15 @@ Keep real robot files separate from the supplied demo models until their replace
 
 ## Change events
 
-Edit `public/modules/events/section.html`. Each `article.event-card` contains its visible date, title, location, time, and expandable details. Keep `time datetime="YYYY-MM-DD"` consistent with the displayed date.
+Run `python3 scripts/edit-showcase.py --events` to add, edit, or delete upcoming events at `http://127.0.0.1:4175`. The editor saves to `public/data/events.json`. Refresh the website preview after saving. The site orders cards by date and scrolls horizontally when more than three match the current filter. Keep the draft notice until the schedule is confirmed.
 
-`data-event-kind` must match a `data-event-filter` button (`competition` or `community`). If you add a category, add a matching filter too. Update the initial `eventFilterStatus` count when adding or removing cards. Keep the draft notice until the schedule is confirmed. Put confirmed registration or livestream links inside the event details.
+## Edit the sponsors bar
 
-## Add a sponsor to the sponsor bar
+Run `python3 scripts/edit-showcase.py --sponsors` from the project folder. The local editor opens at `http://127.0.0.1:4176`. Add, edit, reorder, or delete sponsors and open slots. Set the display name, tier label, destination link, and short description. To display a logo, put the approved image under `public/` and enter its path relative to that folder, such as `photos/sponsor.png` or `sponsors/primaria_iasi.svg`.
 
-Edit `public/modules/partners/section.html`. Each `<li>` holds one `a.sponsor-chip`:
+The card displays the sponsor name alongside its logo. Press Enter in the name field to set a line break. Set **Clickable card width (pixels)** to size the whole link, or leave it blank for automatic sizing. Use **Show as an open slot** for placeholders with dashed borders.
 
-- `href` is where the chip leads (the sponsor's website, or `#sponsors`).
-- `data-sponsor-tier` is the small red label on the info card, e.g. `Inferno partner`.
-- `.sponsor-logo` holds the name, or an `<img src="photos/sponsor.png" alt="Sponsor name">` logo.
-- `.sponsor-info` is the one line shown on hover (and read by screen readers).
-
-Remove the class `is-open` once a slot belongs to a real sponsor; open slots have dashed borders. Use approved sponsor information only. The list is copied automatically for the endless scroll, so add each sponsor once. External logo images must be stored under `public/`, because the security headers only allow local images.
+The editor saves to `public/data/sponsors.json` and rebuilds the homepage and standalone sponsor section. Refresh the preview after saving. Press Ctrl+C in the terminal to stop the editor.
 
 ## Support us: monthly link and benefits table
 

@@ -1,5 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { renderPage } from '../scripts/build.mjs';
 import { TEAM_INFO } from '../lib/team-info.mjs';
 import { scrollProgress } from '../public/js/scroll-fx.js';
@@ -74,8 +75,13 @@ test('project and award tabs switch panels by click and arrow keys', () => {
 
 test('sponsor bar, benefits table, and showcase counts are consistent', async () => {
   const html = await renderPage();
-  const chips = [...html.matchAll(/<a class="sponsor-chip[^"]*" href="([^"]+)" data-sponsor-tier="([^"]+)"><span class="sponsor-logo">(.+?)<\/span><span class="sponsor-info">(.+?)<\/span><\/a>/g)];
-  assert.ok(chips.length >= 3, 'the sponsor bar needs enough items to scroll');
+  assert.doesNotMatch(html, /\{\{sponsorRows\}\}|<!-- sponsor rows -->/);
+  const { sponsors } = JSON.parse(await readFile(new URL('../public/data/sponsors.json', import.meta.url), 'utf8'));
+  const chips = [...html.matchAll(/<a class="sponsor-chip[^"]*" href="([^"]+)" data-sponsor-tier="([^"]+)"(?: data-sponsor-width="\d+")?><span class="sponsor-logo">([\s\S]+?)<\/span><span class="sponsor-info">([\s\S]+?)<\/span><\/a>/g)];
+  assert.equal(chips.length, sponsors.length, 'each sponsor is rendered once before the loop adds copies');
+  const fragment = await readFile(new URL('../public/modules/partners/section.html', import.meta.url), 'utf8');
+  assert.deepEqual([...fragment.matchAll(/<li><a class="sponsor-chip[^]*?<\/li>/g)].map(match => match[0]),
+    chips.map(match => `<li>${match[0]}</li>`), 'the directly served section matches the built page');
   assert.equal(chips.length, (html.match(/class="sponsor-chip/g) || []).length, 'every sponsor needs a tier, name, and info line');
   const table = html.match(/<table class="tier-table">([\s\S]+?)<\/table>/)[1];
   const tiers = (table.match(/<thead>[\s\S]+?<\/thead>/)[0].match(/<th scope="col">/g) || []).length - 1;

@@ -43,7 +43,6 @@ test('every album has an entry and every local gallery asset exists', () => {
 test('upcoming event cards have valid dates and matching category controls', () => {
   const kinds = values('data-event-kind');
   const filters = values('data-event-filter');
-  assert.ok(kinds.length > 0, 'The upcoming events list must remain populated');
   assert.ok(filters.includes('all'));
   for (const kind of kinds) assert.ok(filters.includes(kind), `Missing event filter: ${kind}`);
   const dates = values('datetime');

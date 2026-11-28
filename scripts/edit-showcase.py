@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Run a local editor for the Peppers Projects & Awards section."""
+"""Run a local editor for Projects & Awards, Upcoming Events, or the Sponsors Bar."""
 
 import argparse
+from datetime import date
 import hashlib
 import json
+import re
 import secrets
+import subprocess
 import tempfile
 import webbrowser
 from html import escape
@@ -14,9 +17,12 @@ from threading import Lock, Thread
 from urllib.parse import parse_qsl, urlsplit
 
 
-SHOWCASE = Path(__file__).resolve().parents[1] / "public/data/showcase.json"
+PROJECT = Path(__file__).resolve().parents[1]
+SHOWCASE = PROJECT / "public/data/showcase.json"
 GROUPS = {"awards": "Award", "projects": "Project"}
 FIELDS = ("title", "type", "season", "description")
+EVENT_FIELDS = ("title", "type", "date", "location", "time", "stream", "description")
+SPONSOR_FIELDS = ("title", "type", "link", "logo", "description")
 NOTICES = {"saved": "Saved.", "deleted": "Deleted."}
 MAX_FORM_BYTES = 128 * 1024
 SAVE_LOCK = Lock()
@@ -39,9 +45,9 @@ def write_showcase(data):
 
 
 def selection(params, data):
-    group = params.get("group", "awards")
+    group = params.get("group", next(iter(GROUPS)))
     if group not in GROUPS:
-        raise ValueError("Choose Projects or Awards.")
+        raise ValueError("Choose a valid section.")
     item = params.get("item", "new")
     if item == "new":
         return group, None
@@ -61,7 +67,15 @@ def current_page(active):
 def editor_page(data, group, index, revision, token, notice, confirm_delete):
     label = GROUPS[group]
     entry = data[group][index] if index is not None else {}
-    title, kind, year, description = (escape(entry.get(field, "")) for field in FIELDS)
+    is_event = group == "events"
+    is_sponsor = group == "sponsors"
+    page_title = editor_title()
+    def value(field):
+        return escape(entry.get(field, ""))
+
+    title, kind, year, description = (value(field) for field in FIELDS)
+    if is_event:
+        title = " ".join(title.split())
     tabs = "".join(
         f'<a href="{escape(editor_url(key))}"{current_page(key == group)}>{name}s</a>'
         for key, name in GROUPS.items()
@@ -95,17 +109,52 @@ def editor_page(data, group, index, revision, token, notice, confirm_delete):
         if index is not None:
             delete_url = escape(f"{entry_url}&confirm=delete&revision={revision}")
             delete_link = f'<a class="form-link" href="{delete_url}">Delete {label.lower()}…</a>'
-        form = f"""
-    <form method="post" action="/">
-      {form_fields}
-      <label for="title">Prize title</label>
-      <input id="title" name="title" type="text" value="{title}" required>
+        entry_fields = f"""
       <label for="type">Prize type</label>
       <input id="type" name="type" type="text" value="{kind}" required>
       <label for="season">Year</label>
       <input id="season" name="season" type="text" value="{year}" placeholder="e.g. 2026 or 2025–26">
-      <label for="description">Description</label>
-      <textarea id="description" name="description" rows="6">{description}</textarea>
+"""
+        title_input = f'<input id="title" name="title" type="text" value="{title}" required>'
+        if is_sponsor:
+            title_input = f'<textarea id="title" name="title" rows="2" required>{title}</textarea><small>Press Enter where you want the name to break onto a second line.</small>'
+            checked = " checked" if entry.get("open") else ""
+            position = index + 1 if index is not None else len(data[group]) + 1
+            maximum = len(data[group]) + (index is None)
+            entry_fields = f"""
+      <label for="type">Tier label</label>
+      <input id="type" name="type" value="{kind}" required>
+      <label for="link">Website link or page anchor</label>
+      <input id="link" name="link" value="{value('link') or '#sponsors'}" required>
+      <label for="logo">Logo path inside public/ (optional)</label>
+      <input id="logo" name="logo" value="{value('logo')}" placeholder="photos/sponsor.png">
+      <label for="width">Clickable card width (pixels)</label>
+      <input id="width" name="width" type="number" min="140" max="560" value="{entry.get('width') or ''}" placeholder="Automatic">
+      <label for="position">Position in the bar</label>
+      <input id="position" name="position" type="number" min="1" max="{maximum}" value="{position}" required>
+      <label class="checkbox"><input type="checkbox" name="open" value="1"{checked}> Show as an open slot</label>
+"""
+        elif is_event:
+            entry_fields = f"""
+      <label for="type">Category</label>
+      <input id="type" name="type" type="text" value="{kind}" required>
+      <label for="date">Date</label>
+      <input id="date" name="date" type="date" value="{value('date')}" required>
+      <label for="location">Venue</label>
+      <input id="location" name="location" value="{value('location')}">
+      <label for="time">Time</label>
+      <input id="time" name="time" value="{value('time')}" placeholder="e.g. 09:00–17:00 or All day">
+      <label for="stream">Livestream URL (optional)</label>
+      <input id="stream" name="stream" type="url" value="{value('stream')}" placeholder="https://…">
+"""
+        form = f"""
+    <form method="post" action="/">
+      {form_fields}
+      <label for="title">{'Sponsor name' if is_sponsor else 'Event title' if is_event else 'Prize title'}</label>
+      {title_input}
+      {entry_fields}
+      <label for="description">{'Short description shown in the preview card' if is_sponsor else 'Description'}</label>
+      <textarea id="description" name="description" rows="6"{' required' if is_sponsor else ''}>{description}</textarea>
       <button type="submit">Save {label.lower()}</button>
       {delete_link}
     </form>
@@ -114,7 +163,7 @@ def editor_page(data, group, index, revision, token, notice, confirm_delete):
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projects &amp; Awards Editor</title>
+<title>{page_title}</title>
 <style>
   :root {{ color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }}
   body {{ max-width: 850px; margin: 2rem auto; padding: 0 1rem; }}
@@ -131,8 +180,9 @@ def editor_page(data, group, index, revision, token, notice, confirm_delete):
   a[aria-current="page"] {{ background: Highlight; color: HighlightText; }}
   small {{ display: block; }}
   label {{ display: block; margin: .75rem 0 .25rem; font-weight: 600; }}
-  input, textarea, button {{ font: inherit; padding: .45rem .6rem; }}
-  input, textarea {{ width: 100%; box-sizing: border-box; }}
+  input, select, textarea, button {{ font: inherit; padding: .45rem .6rem; }}
+  input, select, textarea {{ width: 100%; box-sizing: border-box; }}
+  .checkbox input {{ width: auto; }}
   textarea {{ resize: vertical; }}
   button {{ margin-top: .8rem; cursor: pointer; }}
   .form-link {{ display: inline-block; margin-left: .6rem; }}
@@ -141,7 +191,7 @@ def editor_page(data, group, index, revision, token, notice, confirm_delete):
     aside {{ grid-row: auto; }}
   }}
 </style>
-<h1>Projects &amp; Awards Editor</h1>
+<h1>{page_title}</h1>
 <nav aria-label="Section">{tabs}</nav>
 <main>
   <section aria-labelledby="form-title">
@@ -194,7 +244,7 @@ class EditorHandler(BaseHTTPRequestHandler):
             data, revision = read_showcase()
             group, index = selection(params, data)
         except (OSError, json.JSONDecodeError, UnicodeError):
-            self.error(500, "Could not read public/data/showcase.json.")
+            self.error(500, f"Could not read {SHOWCASE.name}.")
             return
         except ValueError as error:
             self.error(400, str(error))
@@ -230,9 +280,48 @@ class EditorHandler(BaseHTTPRequestHandler):
             action = params.get("action", "save")
             if action not in ("save", "delete"):
                 raise ValueError("Choose Save or Delete.")
-            fields = {name: params.get(name, "").strip() for name in FIELDS}
+            is_event = "events" in GROUPS
+            is_sponsor = "sponsors" in GROUPS
+            names = SPONSOR_FIELDS if is_sponsor else EVENT_FIELDS if is_event else FIELDS
+            fields = {name: params.get(name, "").strip() for name in names}
             if action == "save" and (not fields["title"] or not fields["type"]):
-                raise ValueError("Enter both a prize title and a prize type.")
+                raise ValueError("Enter a sponsor name and tier label." if is_sponsor else "Enter a title and a category or type.")
+            if action == "save" and is_sponsor:
+                link = urlsplit(fields["link"])
+                if not re.fullmatch(r"#[\w-]+", fields["link"], re.ASCII) and (
+                    link.scheme not in ("http", "https") or not link.hostname or "\\" in fields["link"]
+                ):
+                    raise ValueError("Enter a link starting with https:// or http://, or a page anchor like #sponsors.")
+                logo = fields["logo"]
+                public = SHOWCASE.parent.parent
+                if logo and (
+                    not re.fullmatch(r"[\w./ -]+", logo, re.ASCII) or logo.startswith("/")
+                    or ".." in logo.split("/") or not (public / logo).resolve().is_relative_to(public)
+                    or not (public / logo).is_file()
+                ):
+                    raise ValueError("Enter the path to an existing logo inside public/.")
+                if not fields["description"]:
+                    raise ValueError("Enter a short description for the sponsor.")
+                lines = [line.strip() for line in fields["title"].splitlines() if line.strip()]
+                if len(lines) > 2:
+                    raise ValueError("Use up to two lines for the sponsor name.")
+                fields["title"] = "\n".join(lines)
+                width = params.get("width", "").strip()
+                if width and (not re.fullmatch(r"[0-9]{3}", width) or not 140 <= int(width) <= 560):
+                    raise ValueError("Enter a card width between 140 and 560 pixels or leave it blank for automatic sizing.")
+                if width:
+                    fields["width"] = int(width)
+                fields["open"] = params.get("open") == "1"
+            if action == "save" and is_event:
+                try:
+                    if date.fromisoformat(fields["date"]).isoformat() != fields["date"]:
+                        raise ValueError
+                except ValueError:
+                    raise ValueError("Enter a valid event date.") from None
+                if fields["stream"]:
+                    stream = urlsplit(fields["stream"])
+                    if stream.scheme not in ("http", "https") or not stream.hostname:
+                        raise ValueError("Enter a full livestream URL starting with https:// or http://.")
 
             with SAVE_LOCK:
                 data, revision = read_showcase()
@@ -246,6 +335,17 @@ class EditorHandler(BaseHTTPRequestHandler):
                         raise ValueError("Select an existing entry to delete.")
                     del entries[index]
                     index = None
+                elif is_sponsor:
+                    try:
+                        position = int(params.get("position", "")) - 1
+                    except ValueError:
+                        position = -1
+                    if not 0 <= position < len(entries) + (index is None):
+                        raise ValueError("Choose a valid position in the sponsors bar.")
+                    if index is not None:
+                        del entries[index]
+                    entries.insert(position, fields)
+                    index = position
                 elif index is None:
                     index = 0 if group == "awards" else len(entries)
                     entries.insert(index, fields)
@@ -253,10 +353,21 @@ class EditorHandler(BaseHTTPRequestHandler):
                     entry = entries[index]
                     if entry["title"] != fields["title"] or entry["type"] != fields["type"]:
                         entry.pop("chatTitle", None)
+                    if is_event:
+                        if " ".join(entry["title"].split()) == fields["title"]:
+                            fields["title"] = entry["title"]
+                        else:
+                            entry.pop("subject", None)
                     entry.update(fields)
                 write_showcase(data)
+                if is_sponsor:
+                    try:
+                        subprocess.run(["node", str(PROJECT / "scripts/build.mjs")], cwd=PROJECT, check=True)
+                    except (OSError, subprocess.CalledProcessError):
+                        self.error(500, "Sponsor changes were saved, but the website could not rebuild. See the editor terminal.")
+                        return
         except (OSError, json.JSONDecodeError):
-            self.error(500, "Could not save public/data/showcase.json.")
+            self.error(500, f"Could not save {SHOWCASE.name}.")
             return
         except ValueError as error:
             self.error(400, str(error))
@@ -268,11 +379,31 @@ class EditorHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
 
+def editor_title():
+    if "sponsors" in GROUPS:
+        return "Sponsors Bar Editor"
+    if "events" in GROUPS:
+        return "Upcoming Events Editor"
+    return "Projects &amp; Awards Editor"
+
+
 def main():
+    global SHOWCASE, GROUPS
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=4174, help="local port (default: 4174)")
+    section = parser.add_mutually_exclusive_group()
+    section.add_argument("--events", action="store_true", help="edit upcoming events")
+    section.add_argument("--sponsors", action="store_true", help="edit the sponsors bar")
+    parser.add_argument("--port", type=int, help="local port (default: 4174, 4175 for events, or 4176 for sponsors)")
     parser.add_argument("--no-browser", action="store_true", help="print the address without opening a tab")
     args = parser.parse_args()
+    if args.events:
+        SHOWCASE = SHOWCASE.with_name("events.json")
+        GROUPS = {"events": "Event"}
+    elif args.sponsors:
+        SHOWCASE = SHOWCASE.with_name("sponsors.json")
+        GROUPS = {"sponsors": "Sponsor"}
+    if args.port is None:
+        args.port = 4176 if args.sponsors else 4175 if args.events else 4174
     if not 0 <= args.port <= 65535:
         parser.error("port must be between 0 and 65535")
     try:
@@ -283,7 +414,7 @@ def main():
         server.authority = f"127.0.0.1:{server.server_port}"
         server.url = f"http://{server.authority}"
         server.token = secrets.token_urlsafe()
-        print(f"Projects & Awards editor: {server.url}", flush=True)
+        print(f"{editor_title().replace('&amp;', '&')}: {server.url}", flush=True)
         print("Press Ctrl+C to stop.", flush=True)
         if not args.no_browser:
             Thread(target=webbrowser.open, args=(server.url,), daemon=True).start()

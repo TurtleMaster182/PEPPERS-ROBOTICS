@@ -126,11 +126,11 @@ test('event filters show the matching cards and update the accessible count', ()
   initEvents();
   filters[2].emit('click');
   assert.deepEqual(cards.map(card => card.hidden), [true, false, true]);
-  assert.equal(status.textContent, 'Showing 1 community event');
+  assert.equal(status.textContent, 'Showing 1 event in community');
   assert.equal(filters[2].getAttribute('aria-pressed'), 'true');
   assert.equal(filters[0].getAttribute('aria-pressed'), 'false');
   filters[1].emit('click');
-  assert.equal(status.textContent, 'Showing 2 competition events');
+  assert.equal(status.textContent, 'Showing 2 events in competition');
   filters[0].emit('click');
   assert.ok(cards.every(card => !card.hidden));
   assert.equal(status.textContent, 'Showing all 3 events');
