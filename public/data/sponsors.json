@@ -79,6 +79,78 @@
       "logo": "",
       "description": "-",
       "open": false
+    },
+    {
+      "title": "Hindawi",
+      "type": "Sponsori GOLD",
+      "link": "https://www.hindawi.com/",
+      "logo": "",
+      "description": "-",
+      "open": false
+    },
+    {
+      "title": "Dedal Tur",
+      "type": "Sponsori GOLD",
+      "link": "https://www.dedaltur.ro/",
+      "logo": "",
+      "description": "-",
+      "open": false
+    },
+    {
+      "title": "Armatrack",
+      "type": "Sponsori GOLD",
+      "link": "https://www.armatrack.eu/en/",
+      "logo": "",
+      "description": "-",
+      "open": false
+    },
+    {
+      "title": "SeekMed",
+      "type": "Sponsori ARGINT",
+      "link": "https://seekmed.ro/",
+      "logo": "",
+      "description": "-",
+      "open": false
+    },
+    {
+      "title": "Nuvei",
+      "type": "Sponsori ARGINT",
+      "link": "https://www.nuvei.com/",
+      "logo": "",
+      "description": "-",
+      "open": false
+    },
+    {
+      "title": "Voltimpact",
+      "type": "Sponsori ARGINT",
+      "link": "https://www.voltimpact.ro",
+      "logo": "",
+      "description": "-",
+      "open": false
+    },
+    {
+      "title": "Bentley",
+      "type": "Sponsori ARGINT",
+      "link": "https://www.bentley.com/en/",
+      "logo": "",
+      "description": "-",
+      "open": false
+    },
+    {
+      "title": "Tipotida",
+      "type": "Sponsori ARGINT",
+      "link": "https://tipotaida.ro/",
+      "logo": "",
+      "description": "-",
+      "open": false
+    },
+    {
+      "title": "Farmacia Tei",
+      "type": "Sponsori ARGINT",
+      "link": "https://comenzi.farmaciatei.ro/",
+      "logo": "",
+      "description": "-",
+      "open": false
     }
   ]
 }
