@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "type": "League Meet",
+      "title": "Zilele Roboticii",
+      "date": "2026-11-28",
+      "location": "Primăria Municipiului Ploiești",
+      "time": "",
+      "summary": "Event details",
+      "description": "Event In Progress (Week 11 since kickoff)",
+      "stream": "https://www.youtube.com/live/vVq3A1rOWok"
+    },
+    {
+      "type": "community",
+      "title": "Community\nOpen Shop",
+      "date": "2026-12-05",
+      "location": "Peppers Robotics HQ",
+      "time": "10:00–14:00 · Local time",
+      "summary": "Visit information",
+      "description": "Step into the workshop, meet the team, and take a closer look at the build.\n\nThe date, venue, and visitor arrangements are provisional. RSVP information will appear here when confirmed.",
+      "subject": "Community Open Shop enquiry"
+    },
+    {
+      "type": "competition",
+      "title": "National Qualifier\nTournament",
+      "date": "2027-01-22",
+      "location": "Bucharest Polyvalenta Hall",
+      "time": "All day",
+      "summary": "Tournament details",
+      "description": "Follow Peppers into the next stage of competition.\n\nThis is a provisional listing. The confirmed schedule and any official livestream link will be added here.",
+      "subject": "National Qualifier enquiry"
+    }
+  ]
+}

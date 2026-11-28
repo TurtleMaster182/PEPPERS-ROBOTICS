@@ -7,6 +7,7 @@
 .filter-buttons button[aria-pressed="true"]:hover { background: var(--text); }
 .schedule-note { font-size: 9px; color: var(--muted); text-align: right; }
 .events-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-items: start; }
+.events-grid:has(> .event-card:nth-child(4 of .event-card:not([hidden]))) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 56px) / 3); overflow-x: auto; padding-bottom: 12px; scrollbar-color: var(--accent) var(--surface); }
 .event-card { border: 1px solid var(--line); background: var(--surface); padding: 30px; }
 .event-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 28px; }
 .event-top time { display: flex; align-items: center; gap: 9px; }
@@ -25,12 +26,14 @@
 .event-more p + p { margin-top: 13px; }
 .filter-status { color: var(--muted); font-size: 9px; margin-top: 18px; }
 .event-more .button { margin-top: 18px; font-size: 10px; gap: 12px; }
+.event-stream { margin-top: 18px; font-size: 11px; gap: 12px; }
 @media (max-width: 1100px) {
   .event-card { padding: 20px; }
   .event-category { font-size: 7px; }
 }
 @media (max-width: 800px) {
   .events-grid { grid-template-columns: 1fr; }
+  .events-grid:has(> .event-card:nth-child(4 of .event-card:not([hidden]))) { grid-auto-columns: 85%; }
   .event-card h3 { min-height: 0; }
   .event-top { margin-bottom: 20px; }
   .event-location { min-height: 0; }
