@@ -31,7 +31,7 @@ test('the homepage shows Robot Cards alongside the featured robot gallery', () =
 });
 
 test('every album has an entry and every local gallery asset exists', () => {
-  assert.deepEqual([...new Set(values('data-open-album'))].sort(), Object.keys(albums).sort());
+  assert.deepEqual(values('data-open-album').sort(), Object.keys(albums).sort());
   for (const season of [...Object.values(seasons), ...Object.values(albums)]) {
     if (season.model) assert.ok(existsSync(new URL(season.model, publicRoot)));
     for (const item of season.media) {
@@ -56,8 +56,7 @@ test('upcoming event cards have valid dates and matching category controls', () 
 
 test('the permanent Coming Soon pug retains its ID, image, and popup entry', () => {
   const pug = 'https://picsum.photos/id/1025/700/440';
-  assert.match(html, /id="coming-soon" data-open-album="coming-soon"/);
-  assert.match(html, /id="robot-coming-soon"[^>]*>(?:(?!<\/article>)[\s\S])*data-open-album="coming-soon"/);
+  assert.match(html, /class="season-card" id="coming-soon"[^>]*>(?:(?!<\/article>)[\s\S])*data-open-album="coming-soon"/);
   assert.ok(html.includes(pug));
   assert.equal(albums['coming-soon'].media[0].src, pug);
 });
