@@ -4,7 +4,6 @@ import { initDetails } from '../modules/details/index.js';
 import { initEvents } from '../modules/events/index.js';
 import { initShowcase, initShowcasePreviews } from '../modules/showcase/index.js';
 import { initPartners } from '../modules/partners/index.js';
-import { initGallery } from '../modules/gallery/index.js';
 import { initAbout } from '../modules/about/index.js';
 import { initContact } from '../modules/contact/index.js';
 import { initDitherReveals } from './dither-reveal.js';
@@ -20,7 +19,6 @@ initEvents();
 initShowcase();
 initShowcasePreviews();
 initPartners();
-initGallery();
 initAbout();
 initContact();
 

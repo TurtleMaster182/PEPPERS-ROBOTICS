@@ -126,7 +126,7 @@ export function initDetails() {
       if (!season.media.length) {
         const note = document.createElement('p');
         note.className = 'empty-note';
-        note.textContent = 'Photos and videos from this season will be added to the archive soon.';
+        note.textContent = 'No photos or videos are available for this build yet.';
         content.append(note);
       }
     } catch {
@@ -140,12 +140,18 @@ export function initDetails() {
     }
   }
 
+  document.querySelectorAll('[data-open-season]').forEach(button => button.addEventListener('click', () => {
+    const card = button.closest('[data-season-id]');
+    const text = selector => card.querySelector(selector)?.textContent.trim() || '';
+    openGallery('seasons', card.dataset.seasonId, text('h3'), text('.season-year'), text('.season-description'));
+  }));
   document.querySelectorAll('[data-season-target]').forEach(button => button.addEventListener('click', () => {
     const { seasonTarget, seasonTitle, seasonYear, seasonDescription } = button.dataset;
     openGallery('seasons', seasonTarget, seasonTitle, seasonYear, seasonDescription);
   }));
   document.querySelectorAll('[data-open-album]').forEach(button => button.addEventListener('click', () => {
-    openGallery('albums', button.dataset.openAlbum, button.querySelector('strong').textContent, 'Behind the scenes', 'A closer look at the people and the work behind Peppers Robotics.');
+    const title = button.dataset.albumTitle || button.querySelector('strong').textContent;
+    openGallery('albums', button.dataset.openAlbum, title, 'Behind the scenes', 'A closer look at the people and the work behind Peppers Robotics.');
   }));
   document.querySelectorAll('[data-open-film]').forEach(button => button.addEventListener('click', () => {
     open('Inside Peppers.', 'The team film', 'A look at life in and around the workshop.');

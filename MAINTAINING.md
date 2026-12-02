@@ -54,8 +54,6 @@ Hovering or clicking a project or award opens a small preview card (like a Wikip
 
 ## Change gallery photos or the film
 
-The photo wall at the top of Memories is two `div.memory-row` rows in `public/modules/gallery/section.html`. Copy a `figure.memory` to add a photo; keep its `data-viewport-src`, `<noscript>` image, size, and alt text in sync. Rows drift in opposite directions while scrolling (`public/modules/gallery/index.js`).
-
 Album buttons live in `public/modules/gallery/section.html`. Each `data-open-album` matches a key in `public/data/albums.json`; add, remove, or reorder that entry's `media` array to update its photo stack. Keep the permanent Coming Soon pug and its album in Memories.
 
 The film's source and poster are set in the `[data-open-film]` handler in `public/modules/details/index.js`. The popup's behavior is shared by albums and seasons. Its layout is in that folder's `styles.css`; photo-stack behavior/styles are in `public/js/photo-deck.js` and `public/css/photo-deck.css`.

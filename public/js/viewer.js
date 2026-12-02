@@ -39,28 +39,54 @@ export function createViewer(container, url, { autofocus = true } = {}) {
   if (autofocus) canvas.focus({ preventScroll: true });
   const abort = new AbortController();
   let renderer, observer, model, scene, camera, holder;
+  let frame, rotationTimer, viewport, drawingBuffer;
+  let rotating = false;
   let disposed = false;
   const timer = setTimeout(() => abort.abort(), 60000);
 
-  function render() { if (renderer && model && !disposed) renderer.render(scene, camera); }
+  function scheduleRender() {
+    if (!viewport || disposed || frame !== undefined) return;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      const { width, height } = viewport;
+      const fullPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const pixelRatio = rotating ? Math.min(fullPixelRatio * .8, 1) : fullPixelRatio;
+      if (drawingBuffer?.width !== width || drawingBuffer?.height !== height || drawingBuffer?.pixelRatio !== pixelRatio) {
+        renderer.setDrawingBufferSize(width, height, pixelRatio);
+        drawingBuffer = { width, height, pixelRatio };
+      }
+      renderer.render(scene, camera);
+    });
+  }
+
+  function renderRotation() {
+    rotating = true;
+    clearTimeout(rotationTimer);
+    rotationTimer = setTimeout(() => {
+      rotating = false;
+      scheduleRender();
+    }, 140);
+    scheduleRender();
+  }
+
   function rotate(x, y = 0) {
     if (!holder) return;
     holder.rotation.y += x;
     holder.rotation.x += y;
-    render();
+    renderRotation();
   }
   container.querySelectorAll('[data-turn]').forEach(button => {
     button.addEventListener('click', () => rotate(Number(button.dataset.turn) * Math.PI / 8), { signal: abort.signal });
   });
   container.querySelector('[data-reset]').addEventListener('click', () => {
-    if (holder) { holder.rotation.set(0, 0, 0); render(); }
+    if (holder) { holder.rotation.set(0, 0, 0); scheduleRender(); }
   }, { signal: abort.signal });
   canvas.addEventListener('pointermove', event => {
     if (!holder || (event.pointerType !== 'mouse' && !event.buttons)) return;
     const box = canvas.getBoundingClientRect();
     holder.rotation.y = ((event.clientX - box.left) / box.width - .5) * Math.PI * 2;
     holder.rotation.x = ((event.clientY - box.top) / box.height - .5) * Math.PI;
-    render();
+    renderRotation();
   }, { signal: abort.signal });
   canvas.addEventListener('keydown', event => {
     const steps = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.2], ArrowDown: [0, .2] };
@@ -72,7 +98,6 @@ export function createViewer(container, url, { autofocus = true } = {}) {
       const THREE = await loadLibraries();
       if (disposed) return;
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.outputEncoding = THREE.sRGBEncoding;
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(35, 1, .1, 100);
@@ -97,11 +122,11 @@ export function createViewer(container, url, { autofocus = true } = {}) {
       observer = new ResizeObserver(() => {
         const { width, height } = stage.getBoundingClientRect();
         if (!width || !height) return;
-        renderer.setSize(width, height, false);
+        viewport = { width, height };
         camera.aspect = width / height;
         camera.position.z = 5.8 / Math.min(camera.aspect, 1);
         camera.updateProjectionMatrix();
-        render();
+        scheduleRender();
       });
       observer.observe(stage);
       status.hidden = true;
@@ -119,6 +144,8 @@ export function createViewer(container, url, { autofocus = true } = {}) {
   return () => {
     disposed = true;
     clearTimeout(timer);
+    clearTimeout(rotationTimer);
+    if (frame !== undefined) cancelAnimationFrame(frame);
     abort.abort();
     observer?.disconnect();
     disposeObject(model);

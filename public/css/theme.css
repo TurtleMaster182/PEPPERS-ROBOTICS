@@ -16,12 +16,12 @@
   /* Team palette: cyan #57BEBB, red #CE6153, dark red #3E3035 (in place of black),
      dark green #5F7B71 (in place of greys). Lighter/darker steps below are tints of these. */
   --cyan: #57bebb;
-  --red: #ce6153;
-  --dark-red: #3e3035;
+  --red: #ff0000;
+  --dark-red: #250000;
   --dark-green: #5f7b71;
   --bg: var(--dark-red);
-  --surface: #47383e;
-  --surface-alt: #514147;
+  --surface: #1e0e0e;
+  --surface-alt: #1e0e0e;
   --text: #f4f3ed;
   --muted: #b2c6be;   /* light tint of the dark green, readable on dark red */
   --line: #5a5e5c;    /* dark green blended into the background */
